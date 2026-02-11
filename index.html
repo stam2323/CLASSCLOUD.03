@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniDrive - Documentos</title>
+  
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+
+  <!--  JAVI — INTERFAZ, MENÚ Y TEMA -->
+  <header class="navbar">
+    <div class="logo">
+      <button class="menu-btn" onclick="alternarMenu()">☰</button>
+      <h1>MiniDrive</h1>
+    </div>
+    <nav style="display: flex; align-items: center;">
+      <a href="#area-carga" class="btn-primary">Agregar documento</a> 
+      <button class="theme-btn" id="boton-tema" onclick="alternarTema()">☀️</button>
+    </nav>
+  </header>
+
+  <aside class="sidebar" id="barra-lateral">
+    <ul>
+      <li><a href="#" onclick="limpiarFiltroCategoria(); alternarMenu()">Inicio</a></li>
+      <li><a href="#documentos" onclick="limpiarFiltroCategoria(); alternarMenu()">Mis Documentos</a></li>
+      <li><a href="#" onclick="abrirModalCategoria(); alternarMenu()">Crear Categoria</a></li>
+    </ul>
+  </aside>
+  <div class="overlay" id="fondo-oscuro" onclick="alternarMenu()"></div>
+
+  <!-- ALE — ESTRUCTURA PRINCIPAL (Inicio y presentación del sistema) -->
+  <main>
+    <section class="hero fade-up">
+      <div class="hero-content">
+        <h2>Organiza y Accede a tus Documentos</h2>
+        <p>Guarda, edita y gestiona tus archivos fácilmente con MiniDrive. Tu espacio seguro para documentos importantes.</p>
+        <a href="#area-carga" class="btn-primary">Comenzar</a>
+      </div>
+      <img src="cloud (1).png" alt="documentos" class="hero-img slide-in">
+    </section>
+    
+    <!--  STIVEN — SUBIDA Y GESTIÓN DE DOCUMENTOS -->
+    <section class="dropzone-section fade-up" id="area-carga"> 
+      <h3>Arrastra y Suelta para Subir</h3>
+      
+      <div class="upload-details">
+          <input type="text" id="nombre-documento-subir" placeholder="Nombre del documento (opcional)">
+          <select id="categoria-documento-subir">
+              <option value="">Selecciona Categoria (predeterminado: Tareas)</option>
+          </select>
+          <button class="btn-primary" onclick="iniciarSubida()">Subir Archivo</button>
+      </div>
+
+      <div class="dropzone" id="zona-carga">
+        <p>Arrastra tus archivos aquí o haz clic para seleccionarlos.</p>
+        <input type="file" id="input-archivo" hidden>
+      </div>
+      <div class="loading-bar-container" id="contenedor-barra-carga">
+        <div class="loading-bar" id="barra-carga"></div>
+      </div>
+      <p id="estado-subida" style="margin-top: 10px; text-align: center;"></p>
+    </section>
+
+    <!--  ALE — CATEGORÍAS (Carga inicial de datos) -->
+    <section class="categorias fade-up" id="categorias">
+      <h3>Categorías</h3>
+      <div class="cat-grid" id="grilla-categorias">
+      </div>
+    </section>
+
+    <!--  DIEGO — BÚSQUEDA, FILTROS Y TABLA DE DOCUMENTOS -->
+    <section class="documentos fade-up" id="documentos"> 
+      <h3>Mis Documentos</h3>
+      
+      <div class="doc-controls">
+          <input type="text" id="input-busqueda" placeholder="Buscar por nombre o categoría...">
+          <button class="btn-primary" onclick="abrirModalCategoria()">+ Nueva Categoría</button>
+      </div>
+
+      <div class="table-container">
+        <table id="tabla-documentos">
+          <thead>
+            <tr>
+              <th onclick="ordenarTabla(0)">ID</th>
+              <th onclick="ordenarTabla(1)">Nombre</th>
+              <th onclick="ordenarTabla(2)">Categoría</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla-documentos">
+          </tbody>
+        </table>
+        <p id="sin-resultados" style="text-align: center; display: none;">No se encontraron documentos.</p>
+      </div>
+    </section>
+
+    <!-- JAVI — MODALES Y DISEÑO DE INTERFAZ -->
+    <div id="modal-categoria" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="cerrarModalCategoria()">&times;</span>
+        <h4>Crear Nueva Categoría</h4>
+        <input type="text" id="nombre-nueva-categoria" placeholder="Nombre de la categoría" required>
+        <button class="btn-primary" onclick="guardarNuevaCategoria()">Guardar Categoría</button>
+      </div>
+    </div>
+
+    <div id="modal-editar" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="cerrarModalEditar()">&times;</span>
+        <h4>Editar Documento</h4>
+        <input type="hidden" id="id-documento-editar"> 
+        
+        <label for="nombre-documento-editar">Nombre:</label>
+        <input type="text" id="nombre-documento-editar" placeholder="Nombre del documento" required>
+        
+        <label for="categoria-documento-editar">Categoría:</label>
+        <select id="categoria-documento-editar" required> </select>
+        
+        <button class="btn-primary" onclick="guardarEdicion()">Guardar Cambios</button>
+      </div>
+    </div>
+    
+    <div id="modal-ver" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="cerrarModalVer()">&times;</span>
+        <h4>Información del Documento</h4>
+        
+        <div id="info-documento-ver">
+          <p><strong>Nombre:</strong> <span id="nombre-documento-ver"></span></p>
+          <p><strong>Categoría:</strong> <span id="categoria-documento-ver"></span></p>
+        </div>
+        
+        <button class="btn-primary" onclick="cerrarModalVer()">Cerrar</button>
+      </div>
+    </div>
+  </main>
+
+
+  <footer>
+    <p>© 2025 MiniDrive — Todos los derechos reservados.</p>
+  </footer>
+
+  <input type="file" id="input-abrir-archivo" hidden />
+  <script src="script.js"></script>
+
+</body>
+</html>
